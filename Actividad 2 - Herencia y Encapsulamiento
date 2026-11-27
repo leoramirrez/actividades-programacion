@@ -1,0 +1,89 @@
+Programacion III - Encapsulamiento y Herencia en Python
+
+5. Actividad 1: proteger el stock
+
+Codigo (puntos a, b, c, d y e):
+
+class Producto:
+    def __init__(self, nombre, tipo, precio, stock):
+        self.nombre = nombre
+        self.tipo = tipo
+        self.precio = precio
+        self._stock = 0
+        self.set_stock(stock)
+
+    def get_stock(self):
+        return self._stock
+
+    def set_stock(self, nuevo_stock):
+        if nuevo_stock >= 0:
+            self._stock = nuevo_stock
+        else:
+            print("Stock invalido")
+
+    def mostrar_datos(self):
+        print(self.nombre, self.tipo, self.precio, "Stock:", self._stock)
+
+    def vender(self, cantidad):
+        if cantidad <= 0:
+            print("Cantidad invalida")
+        elif cantidad <= self._stock:
+            self._stock -= cantidad
+            print("Venta realizada")
+        else:
+            print("Stock insuficiente")
+
+
+producto1 = Producto("Leche", "Lacteo", 1500, 10)
+producto1.vender(3)
+producto1.vender(20)
+producto1.set_stock(-500)
+
+Respuestas (punto f):
+Con esto evitamos que desde afuera del programa alguien cambie el stock por error y le ponga un numero negativo o ilogico. La diferencia es que la validacion es la regla que ponemos para chequear el dato (como pedir que sea mayor o igual a cero), mientras que el encapsulamiento es la forma de proteger ese dato para que solo se pueda tocar usando nuestros metodos.
+
+6. Actividad 2: dos tipos de producto
+
+Codigo (puntos a, b, c, d y e):
+
+class Alimento(Producto):
+    def __init__(self, nombre, precio, stock, vencimiento):
+        super().__init__(nombre, "Alimento", precio, stock)
+        self.vencimiento = vencimiento
+
+    def mostrar_vencimiento(self):
+        print("Vence:", self.vencimiento)
+
+
+class Electronico(Producto):
+    def __init__(self, nombre, precio, stock, garantia_meses):
+        super().__init__(nombre, "Electronico", precio, stock)
+        self.garantia_meses = garantia_meses
+
+    def mostrar_garantia(self):
+        print("Garantia:", self.garantia_meses, "meses")
+
+
+leche = Alimento("Leche", 1500, 10, "30/10/2026")
+notebook = Electronico("Notebook", 800000, 4, 12)
+
+leche.mostrar_datos()
+leche.mostrar_vencimiento()
+
+notebook.mostrar_datos()
+notebook.mostrar_garantia()
+
+productos = [leche, notebook]
+for p in productos:
+    p.mostrar_datos()
+
+Respuestas (punto f):
+Con la herencia evitamos volver a escribir todos los atributos basicos (nombre, tipo, precio y stock) y los metodos que ya teniamos hechos como vender, mostrar datos o los de controlar el stock. El atributo propio de Alimento es la fecha de vencimiento, y el de Electronico son los meses de garantia.
+
+7. Preguntas para explicar el codigo
+
+1) Se puede llamar igual porque Alimento es una clase hija de Producto, entonces hereda todos sus metodos y los puede usar como si fueran propios sin tener que escribirlos de nuevo.
+2) Si sacamos el super().__init__ no se van a crear ni guardar los atributos de la clase padre (como el nombre, el precio o el stock), y el programa va a tirar error cuando queramos usarlos despues.
+3) Cada objeto tiene su propio stock por separado, asi que si vendo un producto no me cambia la cantidad que tiene otro.
+4) Porque get_stock() necesita devolver el numero para que lo podamos guardar en una variable o usarlo en una cuenta del programa, en cambio mostrar_datos() solo sirve para imprimir la informacion en la pantalla para que la lea el usuario.
+5) Con el setter directamente pisamos el valor y ponemos el stock nuevo que queramos (siempre que sea valido), mientras que vender solo resta la cantidad que se vendio y ademas verifica antes que nos alcance el stock.
